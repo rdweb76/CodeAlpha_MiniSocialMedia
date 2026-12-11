@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'social/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<h2>Login</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <input type="text" name="username" placeholder="Username" required>
+
+    <input type="password" name="password" placeholder="Password" required>
+
+    <button type="submit">Login</button>
+</form>
+
+{% for message in messages %}
+    <p class="message {{ message.tags }}">{{ message }}</p>
+{% endfor %}
+
+<a href="{% url 'register' %}">Create a new account</a>
+
+{% endblock %}

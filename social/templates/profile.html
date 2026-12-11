@@ -1,0 +1,116 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'social/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-container">
+
+    <h2>{{ profile_user.username }}'s Profile</h2>
+
+    {% if profile.profile_image %}
+        <img src="{{ profile.profile_image.url }}"
+             class="profile-photo"
+             alt="Profile Photo">
+    {% else %}
+        <div class="profile-placeholder">No Photo</div>
+    {% endif %}
+
+    <h3>{{ profile.full_name|default:profile_user.username }}</h3>
+
+    <p>{{ profile.bio }}</p>
+
+    <p>
+        Followers: {{ followers_count }} |
+        Following: {{ following_count }}
+    </p>
+
+    {% if is_own_profile %}
+
+        <h3>Edit Profile</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <input
+                type="text"
+                name="full_name"
+                placeholder="Your Name"
+                value="{{ profile.full_name }}"
+            >
+
+            <textarea
+                name="bio"
+                placeholder="Write something about yourself"
+            >{{ profile.bio }}</textarea>
+
+            <label>Profile Photo</label>
+            <input type="file" name="profile_image" accept="image/*">
+
+            <button type="submit">Update Profile</button>
+        </form>
+
+    {% else %}
+
+        <form method="POST" action="{% url 'follow_user' profile_user.username %}">
+            {% csrf_token %}
+
+            {% if is_following %}
+                <button type="submit">Unfollow</button>
+            {% else %}
+                <button type="submit">Follow</button>
+            {% endif %}
+        </form>
+
+    {% endif %}
+
+    <h3>Posts</h3>
+
+    <div class="profile-posts-grid">
+
+        {% for post in posts %}
+
+            <div class="profile-post-item">
+
+                {% if post.image %}
+                    <img
+                        src="{{ post.image.url }}"
+                        class="profile-post-media"
+                        alt="Post Image"
+                    >
+                {% endif %}
+
+                {% if post.video %}
+                    <video controls class="profile-post-media">
+                        <source src="{{ post.video.url }}">
+                    </video>
+                {% endif %}
+
+                {% if not post.image and not post.video %}
+                    <div class="profile-text-post">
+                        {{ post.title }}
+                        <p>{{ post.content }}</p>
+                    </div>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <p>No posts available.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'home' %}">Back to Home</a>
+
+</div>
+
+{% endblock %}

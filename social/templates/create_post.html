@@ -1,0 +1,60 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Post{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'social/css/create_post.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="create-post-container">
+
+    <h2>Create Post</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="title"
+            placeholder="Post Title"
+        >
+
+        <textarea
+            name="content"
+            placeholder="What's on your mind?"
+        ></textarea>
+
+        <label>Upload Photo</label>
+
+        <input
+            type="file"
+            name="image"
+            accept="image/*"
+        >
+
+        <label>Upload Video</label>
+
+        <input
+            type="file"
+            name="video"
+            accept="video/*"
+        >
+
+        <button type="submit">Post</button>
+
+    </form>
+
+    {% for message in messages %}
+        <p class="message {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+
+    <a href="{% url 'home' %}">Back to Home</a>
+
+</div>
+
+{% endblock %}

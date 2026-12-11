@@ -1,0 +1,51 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Mini Social Media{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'social/css/common.css' %}">
+
+    {% block extra_css %}
+    {% endblock %}
+</head>
+<body>
+
+    <header class="site-header">
+        <a href="{% url 'home' %}" class="site-brand">
+            <img src="{% static 'social/images/rdweb.svg' %}" alt="RDWEB">
+            <span>Mini Social Media</span>
+        </a>
+
+        {% if user.is_authenticated %}
+            <button type="button" id="menu-toggle" class="menu-button" aria-label="Open navigation menu">
+                ☰
+            </button>
+
+            <nav id="side-menu" class="side-menu" aria-label="Main navigation">
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'create_post' %}">Create Post</a>
+                <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+            </nav>
+        {% else %}
+            <nav class="auth-links" aria-label="Account navigation">
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Signup</a>
+            </nav>
+        {% endif %}
+    </header>
+
+    {% block content %}
+    {% endblock %}
+
+    <script src="{% static 'social/js/script.js' %}"></script>
+
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+</html>

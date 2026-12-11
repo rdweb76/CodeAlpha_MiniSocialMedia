@@ -1,0 +1,198 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | Mini Social Media{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'social/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+{% for message in messages %}
+    <p class="message {{ message.tags }}">{{ message }}</p>
+{% endfor %}
+
+<main class="feed-container">
+
+    {% for post in posts %}
+
+        <article class="post-card">
+
+            <div class="post-header">
+
+                <a href="{% url 'user_profile' post.user.username %}" class="author-link">
+
+                    {% if post.author_profile.profile_image %}
+                        <img
+                            src="{{ post.author_profile.profile_image.url }}"
+                            alt="Profile"
+                            class="author-photo"
+                        >
+                    {% else %}
+                        <div class="author-placeholder">
+                            {{ post.user.username|first|upper }}
+                        </div>
+                    {% endif %}
+
+                    <strong>{{ post.user.username }}</strong>
+
+                </a>
+
+            </div>
+
+            {% if post.image %}
+                <div class="post-media-container">
+                    <img
+                        src="{{ post.image.url }}"
+                        alt="Post Image"
+                        class="post-media"
+                    >
+                </div>
+            {% endif %}
+
+            {% if post.video %}
+                <div class="post-media-container">
+                    <video controls class="post-media">
+                        <source src="{{ post.video.url }}">
+                        Your browser does not support video.
+                    </video>
+                </div>
+            {% endif %}
+
+            <div class="post-details">
+
+                {% if post.title %}
+                    <h3>{{ post.title }}</h3>
+                {% endif %}
+
+                {% if post.content %}
+                    <div class="post-description">
+                        <span class="description-text">{{ post.content }}</span>
+                        <button type="button" class="read-more-btn">
+                            ... Read more
+                        </button>
+                    </div>
+                {% endif %}
+
+                <small>{{ post.created_at }}</small>
+
+                <!-- Like and Comment Buttons -->
+
+                <div class="post-actions">
+
+                    {% if user.is_authenticated %}
+
+                        <form style="display:none;">
+                            {% csrf_token %}
+                        </form>
+
+                        <span
+                            class="like-emoji"
+                            data-url="{% url 'like_post' post.id %}"
+                            data-liked="{% if user in post.likes.all %}true{% else %}false{% endif %}"
+                        >
+                            {% if user in post.likes.all %}❤️{% else %}🤍{% endif %}
+                        </span>
+
+                    {% else %}
+
+                        <a href="{% url 'login' %}" class="like-emoji">
+                            🤍
+                        </a>
+
+                    {% endif %}
+
+                    <span class="like-count">
+                        {{ post.likes.count }}
+                    </span>
+
+                    <div class="comment-section">
+
+                        <div class="comment-toggle" role="button" tabindex="0">
+                            💬 <span class="comment-count">{{ post.comments.count }}</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Latest Comment -->
+
+                {% with latest_comment=post.comments.last %}
+
+                    {% if latest_comment %}
+
+                        <div class="latest-comment">
+                            <strong>{{ latest_comment.user.username }}</strong>
+                            {{ latest_comment.content }}
+                        </div>
+
+                    {% endif %}
+
+                {% endwith %}
+
+                <!-- All Comments and Comment Form -->
+
+                <div class="comment-content" hidden>
+
+                    {% if user.is_authenticated %}
+
+                        <form method="POST"
+                              action="{% url 'add_comment' post.id %}"
+                              class="comment-form">
+
+                            {% csrf_token %}
+
+                            <input
+                                type="text"
+                                name="content"
+                                placeholder="Write a comment..."
+                                required
+                            >
+
+                            <button type="submit">Post</button>
+
+                        </form>
+
+                    {% else %}
+
+                        <p>
+                            <a href="{% url 'login' %}">Login</a> to comment
+                        </p>
+
+                    {% endif %}
+
+                    <div class="all-comments">
+
+                        {% for comment in post.comments.all %}
+
+                            <div class="comment-item">
+                                <strong>{{ comment.user.username }}</strong>
+                                <span>{{ comment.content }}</span>
+                            </div>
+
+                        {% empty %}
+
+                            <p class="no-comments">No comments yet.</p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <p class="empty-feed">No posts available.</p>
+
+    {% endfor %}
+
+</main>
+
+{% endblock %}
